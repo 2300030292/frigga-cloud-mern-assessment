@@ -71,7 +71,7 @@ Installation
 Clone the repository:
 
 Bash
-git clone [https://github.com/2300030292/frigga-cloud-mern-assessment.git](https://github.com/2300030292/frigga-cloud-mern-assessment.git)
+git clone https://github.com/2300030292/frigga-cloud-mern-assessment.git
 cd frigga-cloud-mern-assessment
 Install backend dependencies & configure environment variables:
 
@@ -102,17 +102,10 @@ Bash
 npm run dev
 Open http://localhost:5173 in your browser.
 
-## 7. Screenshots
-
-### Incident Creation Form & Active Dashboard
-
-![Incident Dashboard](./screenshots/dashboard.png)
-
-### Filtered Status View & Updates
-
-![Filtered Status View](./screenshots/filtering-status.png)
-
-## 8. AI Development Experience (Code0)
+7. Screenshots
+Incident Creation Form & Active Dashboard
+Filtered Status View & Updates
+8. AI Development Experience (Code0)
 I used the Code0 VS Code Extension (frigga.code0) connected via OpenRouter throughout development to scaffold modules, design database schemas, wire up React state management, and run automated code reviews.
 
 Key Takeaways & Verification Practices:
