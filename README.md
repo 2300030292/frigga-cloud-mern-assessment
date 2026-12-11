@@ -105,11 +105,11 @@ Open http://localhost:5173 in your browser.
 
 ### Incident Creation Form & Active Dashboard
 
-<img width="1393" height="410" alt="incident-card" src="https://github.com/user-attachments/assets/94bfadcc-cb50-4759-8252-a30e05dbb704" />
+![incident-card](https://github.com/user-attachments/assets/94bfadcc-cb50-4759-8252-a30e05dbb704)
 
 ### Filtered Status View & Incident Actions
 
-<img width="1428" height="647" alt="Create Incident" src="https://github.com/user-attachments/assets/716a1fbb-94a5-49e1-884b-cb0cfe0e6085" />
+![Create Incident](https://github.com/user-attachments/assets/716a1fbb-94a5-49e1-884b-cb0cfe0e6085)
 
 8. AI Development Experience (Code0)
 I used the Code0 VS Code Extension (frigga.code0) connected via OpenRouter throughout development to scaffold modules, design database schemas, wire up React state management, and run automated code reviews.
