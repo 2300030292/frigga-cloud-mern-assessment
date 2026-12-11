@@ -1,4 +1,4 @@
-#Endpoint Uptime & Incident Logger
+# Endpoint Uptime & Incident Logger
 
 A full-stack MERN (MongoDB, Express.js, React.js, Node.js) web application built for the **Frigga Cloud Labs** Software Developer Intern technical assessment. It enables engineering and DevOps teams to log service endpoints, track operational status (`Operational`, `Degraded`, `Down`), classify incident severity (`Low`, `Medium`, `High`, `Critical`), filter active incidents, and update or resolve records in real time.
 
@@ -54,6 +54,7 @@ frigga-cloud-mern-assessment/
 │   │   └── main.jsx
 │   ├── vite.config.js            # Vite config with /api proxy to port 5000
 │   └── package.json
+├── screenshots/                  # Application UI screenshots
 ├── .gitignore
 └── README.md
 Request Flow:
@@ -101,16 +102,9 @@ Bash
 npm run dev
 Open http://localhost:5173 in your browser.
 
-## 7. Screenshots
-
-### Incident Creation Form & Active Dashboard
-
-![incident-card](https://github.com/user-attachments/assets/94bfadcc-cb50-4759-8252-a30e05dbb704)
-
-### Filtered Status View & Incident Actions
-
-![Create Incident](https://github.com/user-attachments/assets/716a1fbb-94a5-49e1-884b-cb0cfe0e6085)
-
+7. Screenshots
+Incident Creation Form & Active Dashboard
+Filtered Status View & Incident Actions
 8. AI Development Experience (Code0)
 I used the Code0 VS Code Extension (frigga.code0) connected via OpenRouter throughout development to scaffold modules, design database schemas, wire up React state management, and run automated code reviews.
 
