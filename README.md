@@ -112,7 +112,7 @@ Open http://localhost:5173 in your browser.
 
 ![Filtered Status View](./screenshots/filtering-status.png)
 
-###8. AI Development Experience (Code0)
+## 8. AI Development Experience (Code0)
 I used the Code0 VS Code Extension (frigga.code0) connected via OpenRouter throughout development to scaffold modules, design database schemas, wire up React state management, and run automated code reviews.
 
 Key Takeaways & Verification Practices:
