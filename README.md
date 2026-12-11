@@ -1,3 +1,4 @@
+Markdown
 # Endpoint Uptime & Incident Logger
 
 A full-stack MERN (MongoDB, Express.js, React.js, Node.js) web application built for the **Frigga Cloud Labs** Software Developer Intern technical assessment. It enables engineering and DevOps teams to log service endpoints, track operational status (`Operational`, `Degraded`, `Down`), classify incident severity (`Low`, `Medium`, `High`, `Critical`), filter active incidents, and update or resolve records in real time.
@@ -71,7 +72,7 @@ Installation
 Clone the repository:
 
 Bash
-git clone [https://github.com/2300030292/frigga-cloud-mern-assessment.git](https://github.com/2300030292/frigga-cloud-mern-assessment.git)
+git clone https://github.com/2300030292/frigga-cloud-mern-assessment.git
 cd frigga-cloud-mern-assessment
 Install backend dependencies & configure environment variables:
 
