@@ -102,11 +102,15 @@ Bash
 npm run dev
 Open http://localhost:5173 in your browser.
 
-7. Screenshots
-Incident Creation Form & Active Dashboard
-c:\Users\naren\OneDrive\Pictures\Screenshots\Screenshot 2026-12-11 200210.png
-c:\Users\naren\OneDrive\Pictures\Screenshots\Screenshot 2026-12-11 200314.png
 ## 7. Screenshots
+
+### Incident Creation Form & Active Dashboard
+
+![Incident Dashboard](./screenshots/dashboard.png)
+
+### Filtered Status View & Updates
+
+![Filtered Status View](./screenshots/filtering-status.png)
 
 ### Incident Creation Form & Active Dashboard
 
