@@ -18,32 +18,38 @@ function App() {
   const [incidents, setIncidents] = useState([])
   const [filter, setFilter] = useState('All')
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
   const [message, setMessage] = useState('')
   const [messageType, setMessageType] = useState('success')
 
-  // Fetch incidents on mount
-  useEffect(() => {
-    async function load() {
-      setLoading(true)
-      try {
-        const res = await fetch('/api/incidents')
-        const data = await res.json()
-        if (res.ok) setIncidents(data)
-        else throw new Error(data.message || 'Failed to load incidents')
-      } catch (err) {
-        setMessage(err.message || 'Error loading incidents')
-        setMessageType('error')
-      } finally {
-        setLoading(false)
-      }
+  // Fetch incidents
+  const loadIncidents = async () => {
+    setLoading(true)
+    setLoadError('')
+    try {
+      const res = await fetch('/api/incidents')
+      const data = await res.json().catch(() => ({}))
+      if (res.ok) {
+        if (!Array.isArray(data)) throw new Error('Unexpected response from server')
+        setIncidents(data)
+      } else throw new Error(data.error || data.message || 'Failed to load incidents')
+    } catch (err) {
+      // Shown persistently in the Retry block below, not duplicated in the banner.
+      setLoadError(err.message || 'Error loading incidents')
+    } finally {
+      setLoading(false)
     }
-    load()
+  }
+
+  useEffect(() => {
+    loadIncidents()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Keep form in sync (controlled inputs)
   const handleChange = (e) => {
     const { name, value } = e.target
-    setForm({ ...form, [name]: value })
+    setForm((prev) => ({ ...prev, [name]: value }))
   }
 
   // Submit new incident
@@ -55,6 +61,14 @@ function App() {
       setMessageType('error')
       return
     }
+    try {
+      const url = new URL(form.endpointUrl.trim())
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error()
+    } catch {
+      setMessage('Please enter a valid URL (e.g. https://… )')
+      setMessageType('error')
+      return
+    }
     setLoading(true)
     try {
       const res = await fetch('/api/incidents', {
@@ -62,18 +76,23 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       })
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
       if (res.ok) {
+        if (!data._id) throw new Error('Unexpected response from server')
+        setLoadError('')
         setMessage('Incident created')
         setMessageType('success')
         setForm({ serviceName: '', endpointUrl: '', status: 'Operational', severity: 'Low', notes: '' })
         setIncidents((prev) => [...prev, data])
+        setFilter('All')
       } else {
-        setMessage(data.message || 'Failed to create incident')
+        setMessage(data.error || data.message || 'Failed to create incident')
         setMessageType('error')
       }
     } catch (err) {
-      setMessage('Network error')
+      setMessage(
+        err instanceof TypeError ? 'Network error' : err.message || 'Failed to create incident'
+      )
       setMessageType('error')
     } finally {
       setLoading(false)
@@ -85,13 +104,14 @@ function App() {
     setLoading(true)
     try {
       const res = await fetch(`/api/incidents/${id}`, { method: 'DELETE' })
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
       if (res.ok) {
+        setLoadError('')
         setMessage('Incident deleted')
         setMessageType('success')
         setIncidents((prev) => prev.filter((i) => i._id !== id))
       } else {
-        setMessage(data.message || 'Failed to delete incident')
+        setMessage(data.error || data.message || 'Failed to delete incident')
         setMessageType('error')
       }
     } catch (err) {
@@ -111,15 +131,16 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus }),
       })
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
       if (res.ok) {
+        setLoadError('')
         setMessage('Status updated')
         setMessageType('success')
         setIncidents((prev) =>
           prev.map((i) => (i._id === id ? { ...i, status: newStatus } : i))
         )
       } else {
-        setMessage(data.message || 'Failed to update status')
+        setMessage(data.error || data.message || 'Failed to update status')
         setMessageType('error')
       }
     } catch (err) {
@@ -156,6 +177,7 @@ function App() {
         <div style={{ marginBottom: '24px', textAlign: 'left', width: '100%' }}>
           <h2>Create Incident</h2>
           <form onSubmit={handleSubmit} style={{ marginBottom: '16px' }}>
+            <fieldset disabled={loading} style={{ border: 'none', padding: 0, margin: 0 }}>
             <label>
               Service Name
               <input
@@ -180,6 +202,7 @@ function App() {
                 name="endpointUrl"
                 value={form.endpointUrl}
                 onChange={handleChange}
+                placeholder="https://…"
                 required
                 style={{
                   width: '100%',
@@ -248,17 +271,20 @@ function App() {
             </label>
             <button
               type="submit"
+              disabled={loading}
               style={{
                 background: '#aa3bff',
                 color: '#fff',
                 padding: '8px 16px',
                 border: 'none',
                 borderRadius: '4px',
-                cursor: 'pointer',
+                cursor: loading ? 'wait' : 'pointer',
+                opacity: loading ? 0.7 : 1,
               }}
             >
               Add Incident
             </button>
+            </fieldset>
           </form>
           {message && (
             <div
@@ -339,7 +365,20 @@ function App() {
         {loading && <p style={{ textAlign: 'center', margin: '32px 0' }}>Loading…</p>}
 
         {/* Incident cards */}
-        {!loading && filtered.length === 0 && (
+        {!loading && loadError && (
+          <div style={{ textAlign: 'center', color: '#b00', margin: '16px 0' }}>
+            <p style={{ marginBottom: '8px' }}>Could not load incidents: {loadError}</p>
+            <button
+              type="button"
+              onClick={loadIncidents}
+              style={{ padding: '6px 12px', borderRadius: '4px', cursor: 'pointer' }}
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+        {!loading && !loadError && filtered.length === 0 && (
           <p style={{ textAlign: 'center', color: '#6b6375' }}>
             No incidents match the selected filter.
           </p>
@@ -393,8 +432,9 @@ function App() {
               </p>
             )}
             <div style={{ marginTop: '12px', display: 'flex', gap: '8px' }}>
-              {/* Change Status button */}
+              {/* Change Status buttons */}
               <button
+                disabled={loading || inc.status === 'Operational'}
                 style={{
                   flex: 1,
                   padding: '6px',
@@ -402,7 +442,8 @@ function App() {
                   background: '#f0e6ff',
                   color: '#aa3bff',
                   borderRadius: '4px',
-                  cursor: 'pointer',
+                  cursor: loading || inc.status === 'Operational' ? 'not-allowed' : 'pointer',
+                  opacity: loading || inc.status === 'Operational' ? 0.6 : 1,
                   fontSize: '13px',
                 }}
                 onClick={() => handleStatusUpdate(inc._id, 'Operational')}
@@ -410,6 +451,7 @@ function App() {
                 Operational
               </button>
               <button
+                disabled={loading || inc.status === 'Degraded'}
                 style={{
                   flex: 1,
                   padding: '6px',
@@ -417,7 +459,8 @@ function App() {
                   background: '#f8f9fa',
                   color: '#333',
                   borderRadius: '4px',
-                  cursor: 'pointer',
+                  cursor: loading || inc.status === 'Degraded' ? 'not-allowed' : 'pointer',
+                  opacity: loading || inc.status === 'Degraded' ? 0.6 : 1,
                   fontSize: '13px',
                 }}
                 onClick={() => handleStatusUpdate(inc._id, 'Degraded')}
@@ -425,6 +468,7 @@ function App() {
                 Degraded
               </button>
               <button
+                disabled={loading || inc.status === 'Down'}
                 style={{
                   flex: 1,
                   padding: '6px',
@@ -432,7 +476,8 @@ function App() {
                   background: '#f8d7da',
                   color: '#dc3545',
                   borderRadius: '4px',
-                  cursor: 'pointer',
+                  cursor: loading || inc.status === 'Down' ? 'not-allowed' : 'pointer',
+                  opacity: loading || inc.status === 'Down' ? 0.6 : 1,
                   fontSize: '13px',
                 }}
                 onClick={() => handleStatusUpdate(inc._id, 'Down')}
@@ -441,6 +486,7 @@ function App() {
               </button>
               {/* Delete button */}
               <button
+                disabled={loading}
                 style={{
                   marginLeft: '8px',
                   padding: '6px 12px',
@@ -448,7 +494,8 @@ function App() {
                   background: '#f8d7da',
                   color: '#dc3545',
                   borderRadius: '4px',
-                  cursor: 'pointer',
+                  cursor: loading ? 'wait' : 'pointer',
+                  opacity: loading ? 0.7 : 1,
                   fontSize: '13px',
                 }}
                 onClick={() => handleDelete(inc._id)}
